@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 9: DML - INSERT &amp; UPDATE Interactive Lab</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: #1e293b;
+      --sub-bg: #0f172a;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #00758f;
+      --sky: #38bdf8;
+      --accent: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --purple: #a78bfa;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 32px 16px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1080px; margin: 0 auto; }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      background: linear-gradient(135deg, #38bdf8, #818cf8, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    header p { color: var(--text-muted); }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 10px 18px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 6px;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover { color: var(--text); background: var(--card-bg); }
+    .tab-btn.active { color: #fff; background: var(--primary); }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 24px;
+      display: none;
+    }
+
+    .panel.active { display: block; }
+
+    h2 { font-size: 1.35rem; margin-bottom: 6px; }
+    .subtitle { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 18px; }
+
+    .controls-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    input, select {
+      background: var(--sub-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 9px 12px;
+      font-size: 0.9rem;
+    }
+
+    input[type="text"], input[type="number"] { font-family: monospace; min-width: 120px; }
+
+    .btn {
+      background: var(--primary);
+      border: none;
+      color: #fff;
+      padding: 9px 15px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.86rem;
+    }
+
+    .btn:hover { opacity: 0.92; }
+    .btn-accent { background: var(--accent); color: #052e16; }
+    .btn-warn { background: var(--warning); color: #0f172a; }
+    .btn-danger { background: var(--danger); }
+
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      background: var(--sub-bg);
+      border: 1px solid var(--border);
+      color: var(--sky);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .chip:hover { border-color: var(--sky); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--sub-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .card h3 { color: var(--sky); font-size: 1.02rem; margin-bottom: 10px; }
+
+    .terminal {
+      background: #030712;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      min-height: 220px;
+      max-height: 300px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      line-height: 1.45;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th { color: var(--sky); }
+
+    code {
+      background: #030712;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 0.85em;
+      color: #fde68a;
+    }
+
+    pre.sql-out {
+      background: #030712;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.85rem;
+      color: #7dd3fc;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Day 9: DML — INSERT &amp; UPDATE Interactive Lab</h1>
+      <p>Experiment with Upserts (<code>AS new_row</code>), <code>REPLACE INTO</code> pitfalls, MySQL Left-to-Right <code>SET</code> evaluation, and Transactional <code>ROLLBACK</code></p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab(event, 'sandbox')">Live INSERT / UPDATE Sandbox</button>
+      <button class="tab-btn" onclick="switchTab(event, 'conflicts')">Conflict Modes &amp; SET Evaluation</button>
+      <button class="tab-btn" onclick="switchTab(event, 'patterns')">MySQL 8.x DML Pattern Library</button>
+    </div>
+
+    <!-- TAB 1: SANDBOX -->
+    <section id="sandbox" class="panel active">
+      <h2>Transactional <code>products</code> Table Sandbox</h2>
+      <p class="subtitle">Test duplicate key behavior, <code>ON DUPLICATE KEY UPDATE</code>, <code>REPLACE INTO</code> ID mutations, <code>SQL_SAFE_UPDATES</code>, and <code>ROLLBACK</code>.</p>
+
+      <div class="controls-row">
+        <button class="btn btn-accent" onclick="txBegin()">START TRANSACTION</button>
+        <button class="btn" onclick="txCommit()">COMMIT</button>
+        <button class="btn btn-danger" onclick="txRollback()">ROLLBACK</button>
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.88rem;margin-left:auto;">
+          <input type="checkbox" id="safeToggle" onchange="toggleSafeUpdates()" />
+          <code>SQL_SAFE_UPDATES = 1</code>
+        </label>
+        <button class="btn btn-warn" onclick="resetLab()">Reset Data</button>
+      </div>
+
+      <div class="chip-row">
+        <span class="chip" onclick="runPreset('insert_new')">INSERT NEW ('HUB-505')</span>
+        <span class="chip" onclick="runPreset('insert_dup')">INSERT DUPLICATE ('LAP-101')</span>
+        <span class="chip" onclick="runPreset('insert_ignore')">INSERT IGNORE ('LAP-101', 'MON-303')</span>
+        <span class="chip" onclick="runPreset('upsert')">ON DUPLICATE KEY UPDATE ('LAP-101' +5 stock)</span>
+        <span class="chip" onclick="runPreset('replace')">REPLACE INTO ('KEY-202' resets note &amp; ID!)</span>
+        <span class="chip" onclick="runPreset('update_keyed')">UPDATE ... WHERE sku='LAP-101'</span>
+        <span class="chip" onclick="runPreset('update_unkeyed')">UPDATE ALL (Test Safe Updates)</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Execution Log</h3>
+          <div id="dmlTerminal" class="terminal"></div>
+        </div>
+        <div class="card">
+          <h3>Live Table Rows (<code>products</code>)</h3>
+          <div id="tableMeta" style="font-size:0.85rem;color:var(--text-muted);margin-bottom:10px;"></div>
+          <table>
+            <thead>
+              <tr><th>id</th><th>sku</th><th>price</th><th>stock</th><th>note</th></tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CONFLICTS & LEFT-TO-RIGHT -->
+    <section id="conflicts" class="panel">
+      <h2>Conflict Resolution &amp; Left-to-Right <code>SET</code> Evaluation</h2>
+      <p class="subtitle">Compare how MySQL resolves duplicate keys and why <code>UPDATE t SET a = a + X, b = a</code> gives different answers in MySQL vs PostgreSQL.</p>
+
+      <div style="overflow-x:auto;margin-bottom:20px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Aspect</th>
+              <th><code>INSERT IGNORE</code></th>
+              <th><code>ON DUPLICATE KEY UPDATE</code></th>
+              <th><code>REPLACE INTO</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>On Conflict</td><td>Skips row (emits warning)</td><td>Updates specified columns in place</td><td><code>DELETE</code> old row + <code>INSERT</code> new row</td></tr>
+            <tr><td><code>AUTO_INCREMENT</code> ID</td><td>Unchanged</td><td>Preserved</td><td>Assigned brand-new ID!</td></tr>
+            <tr><td>Omitted Columns</td><td>Existing row kept</td><td>Existing values preserved</td><td>Reset to schema <code>DEFAULT</code>!</td></tr>
+            <tr><td><code>ON DELETE CASCADE</code></td><td>Safe</td><td>Safe</td><td>Triggered on child tables!</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Interactive Left-to-Right <code>UPDATE SET a = a + delta, b = a</code> Tester</h3>
+        <div class="controls-row">
+          <label>Initial <code>a</code>: <input type="number" id="evalA" value="10" oninput="runEvalCompare()" style="width:90px;min-width:90px;" /></label>
+          <label>Initial <code>b</code>: <input type="number" id="evalB" value="0" oninput="runEvalCompare()" style="width:90px;min-width:90px;" /></label>
+          <label>Add <code>delta</code>: <input type="number" id="evalDelta" value="15" oninput="runEvalCompare()" style="width:90px;min-width:90px;" /></label>
+        </div>
+        <div id="evalOutput" class="terminal" style="min-height:110px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PATTERN LIBRARY -->
+    <section id="patterns" class="panel">
+      <h2>MySQL 8.x Production DML Pattern Library</h2>
+      <p class="subtitle">Select a real-world write pattern to inspect the recommended MySQL 8.0+ syntax and reasoning.</p>
+
+      <div class="controls-row">
+        <select id="patternSelect" onchange="renderPattern()" style="flex:1;min-width:260px;">
+          <option value="upsert8">MySQL 8.0.19+ Row-Alias Upsert (AS new_row)</option>
+          <option value="case_upd">Conditional Bulk UPDATE with CASE</option>
+          <option value="upd_join">Multi-Table UPDATE ... JOIN</option>
+          <option value="err1093">Fixing ERROR 1093 Same-Table Subquery Update</option>
+          <option value="seq_shift">Safe UNIQUE Sequence Shift (ORDER BY DESC)</option>
+          <option value="tx_save">Safe Ad-Hoc Update with Transaction &amp; SAVEPOINT</option>
+        </select>
+      </div>
+
+      <div id="patternNote" class="card" style="margin-bottom:14px;"></div>
+      <pre id="patternSql" class="sql-out"></pre>
+    </section>
+  </div>
+
+  <script>
+    function switchTab(e, id) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      e.currentTarget.classList.add('active');
+      document.getElementById(id).classList.add('active');
+    }
+
+    // TAB 1 STATE
+    let state = null;
+    let txSnap = null;
+
+    function resetLab() {
+      state = {
+        autoInc: 3,
+        lastInsertId: 1,
+        rows: [
+          { id: 1, sku: 'LAP-101', price: 82999, stock: 15, note: 'Flagship laptop' },
+          { id: 2, sku: 'KEY-202', price: 6499,  stock: 40, note: 'Custom note' }
+        ]
+      };
+      txSnap = null;
+      document.getElementById('dmlTerminal').textContent =
+        "Initialized `products` table with 2 rows (next AUTO_INCREMENT = 3).\n";
+      renderTable();
+    }
+
+    function logMsg(cmd, res) {
+      const term = document.getElementById('dmlTerminal');
+      term.textContent += `\nmysql> ${cmd}\n${res}\n`;
+      term.scrollTop = term.scrollHeight;
+    }
+
+    function renderTable() {
+      const txStatus = txSnap ? 'IN TRANSACTION (uncommitted)' : 'AUTOCOMMIT';
+      document.getElementById('tableMeta').textContent =
+        `Status: ${txStatus} | Next AUTO_INCREMENT: ${state.autoInc} | LAST_INSERT_ID(): ${state.lastInsertId}`;
+
+      const tbody = document.getElementById('tableBody');
+      tbody.replaceChildren();
+      state.rows.forEach(r => {
+        const tr = document.createElement('tr');
+        [r.id, r.sku, r.price, r.stock, r.note].forEach(val => {
+          const td = document.createElement('td');
+          td.textContent = String(val);
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    function txBegin() {
+      if (txSnap) {
+        logMsg('START TRANSACTION;', 'Already inside an open transaction.');
+        return;
+      }
+      txSnap = JSON.parse(JSON.stringify(state));
+      logMsg('START TRANSACTION;', 'Query OK, transaction opened.');
+      renderTable();
+    }
+
+    function txCommit() {
+      txSnap = null;
+      logMsg('COMMIT;', 'Query OK, changes committed permanently.');
+      renderTable();
+    }
+
+    function txRollback() {
+      if (!txSnap) {
+        logMsg('ROLLBACK;', 'Nothing to roll back (not in transaction).');
+        return;
+      }
+      state = txSnap;
+      txSnap = null;
+      logMsg('ROLLBACK;', 'Query OK, all uncommitted INSERT/UPDATE changes reverted.');
+      renderTable();
+    }
+
+    function toggleSafeUpdates() {
+      const on = document.getElementById('safeToggle').checked ? 1 : 0;
+      logMsg(`SET SQL_SAFE_UPDATES = ${on};`, 'Query OK.');
+    }
+
+    function runPreset(kind) {
+      const safeOn = document.getElementById('safeToggle').checked;
+
+      if (kind === 'insert_new') {
+        const cmd = "INSERT INTO products (sku, price, stock, note) VALUES ('HUB-505', 2499, 65, 'USB-C Hub');";
+        if (state.rows.some(r => r.sku === 'HUB-505')) {
+          logMsg(cmd, "ERROR 1062 (23000): Duplicate entry 'HUB-505' for key 'sku'");
+        } else {
+          const id = state.autoInc++;
+          state.lastInsertId = id;
+          state.rows.push({ id, sku: 'HUB-505', price: 2499, stock: 65, note: 'USB-C Hub' });
+          logMsg(cmd, `Query OK, 1 row affected (id=${id})`);
+        }
+      } else if (kind === 'insert_dup') {
+        const cmd = "INSERT INTO products (sku, price, stock) VALUES ('LAP-101', 1000, 1);";
+        logMsg(cmd, "ERROR 1062 (23000): Duplicate entry 'LAP-101' for key 'sku'");
+      } else if (kind === 'insert_ignore') {
+        const cmd = "INSERT IGNORE INTO products (sku, price, stock) VALUES ('LAP-101', 1, 1), ('MON-303', 34999, 10);";
+        let added = 0;
+        if (!state.rows.some(r => r.sku === 'MON-303')) {
+          const id = state.autoInc++;
+          state.lastInsertId = id;
+          state.rows.push({ id, sku: 'MON-303', price: 34999, stock: 10, note: 'default-note' });
+          added = 1;
+        }
+        logMsg(cmd, `Query OK, ${added} row affected, 1 warning (Duplicate 'LAP-101' skipped)`);
+      } else if (kind === 'upsert') {
+        const cmd = "INSERT INTO products (sku, price, stock) VALUES ('LAP-101', 84999, 5) AS new_p ON DUPLICATE KEY UPDATE price = new_p.price, stock = products.stock + new_p.stock;";
+        const target = state.rows.find(r => r.sku === 'LAP-101');
+        target.price = 84999;
+        target.stock += 5;
+        logMsg(cmd, `Query OK, 2 rows affected (Existing row id=${target.id} & note preserved!)`);
+      } else if (kind === 'replace') {
+        const cmd = "REPLACE INTO products (sku, price, stock) VALUES ('KEY-202', 6999, 50);";
+        const idx = state.rows.findIndex(r => r.sku === 'KEY-202');
+        if (idx !== -1) state.rows.splice(idx, 1);
+        const newId = state.autoInc++;
+        state.lastInsertId = newId;
+        state.rows.push({ id: newId, sku: 'KEY-202', price: 6999, stock: 50, note: 'default-note' });
+        logMsg(cmd, `Query OK, 2 rows affected (Old row DELETED! New id=${newId}, custom note wiped to 'default-note'!)`);
+      } else if (kind === 'update_keyed') {
+        const cmd = "UPDATE products SET price = ROUND(price * 0.90) WHERE sku = 'LAP-101';";
+        const target = state.rows.find(r => r.sku === 'LAP-101');
+        target.price = Math.round(target.price * 0.90);
+        logMsg(cmd, `Query OK, 1 row affected (Keyed WHERE allowed even with SQL_SAFE_UPDATES=1)`);
+      } else if (kind === 'update_unkeyed') {
+        const cmd = "UPDATE products SET stock = stock + 10;";
+        if (safeOn) {
+          logMsg(cmd, "ERROR 1175: Safe update mode blocked UPDATE without a WHERE key or LIMIT!");
+        } else {
+          state.rows.forEach(r => { r.stock += 10; });
+          logMsg(cmd, `Query OK, ${state.rows.length} rows affected (Every row in table updated!)`);
+        }
+      }
+      renderTable();
+    }
+
+    // TAB 2 LEFT-TO-RIGHT TESTER
+    function runEvalCompare() {
+      const a0 = Number(document.getElementById('evalA').value || 0);
+      const b0 = Number(document.getElementById('evalB').value || 0);
+      const d = Number(document.getElementById('evalDelta').value || 0);
+
+      const mysqlA = a0 + d;
+      const mysqlB = mysqlA;
+      const ansiA = a0 + d;
+      const ansiB = a0;
+
+      document.getElementById('evalOutput').textContent =
+        `Query: UPDATE eval_demo SET a = a + ${d}, b = a WHERE id = 1;  (start: a=${a0}, b=${b0})\n\n` +
+        `MySQL (Left-to-Right SET) : a = ${mysqlA}, b = ${mysqlB}  <-- b reads UPDATED a!\n` +
+        `PostgreSQL / ANSI SQL     : a = ${ansiA}, b = ${ansiB}  <-- b reads ORIGINAL a!`;
+    }
+
+    // TAB 3 PATTERN LIBRARY
+    const PATTERNS = {
+      upsert8: {
+        title: 'MySQL 8.0.19+ Row-Alias Upsert (Replaces deprecated VALUES(col))',
+        note: 'VALUES(col) in ON DUPLICATE KEY UPDATE was deprecated in MySQL 8.0.20. Name the incoming rows with AS new_row instead.',
+        sql: `INSERT INTO products (sku, product_name, unit_price, stock_qty)
+VALUES
+  ('LAP-101', 'ProBook 14', 84999.00, 5),
+  ('MON-303', 'UltraWide 34', 34999.00, 10)
+AS new_row
+ON DUPLICATE KEY UPDATE
+  unit_price = new_row.unit_price,
+  stock_qty  = products.stock_qty + new_row.stock_qty;`
+      },
+      case_upd: {
+        title: 'Conditional Bulk UPDATE with CASE',
+        note: 'Applies category-specific discounts across the entire table in a single atomic query.',
+        sql: `UPDATE products
+SET unit_price = CASE category
+  WHEN 'ELECTRONICS' THEN ROUND(unit_price * 0.95, 2)
+  WHEN 'FURNITURE'   THEN ROUND(unit_price * 0.90, 2)
+  ELSE unit_price
+END
+WHERE product_id > 0;`
+      },
+      upd_join: {
+        title: 'Multi-Table UPDATE ... JOIN',
+        note: 'Updates child orders using attributes from parent customers cleanly without correlated subqueries.',
+        sql: `UPDATE orders o
+JOIN customers c ON o.customer_id = c.customer_id
+SET
+  o.discount_pct = 15.00,
+  o.total_amount = ROUND(o.total_amount * 0.85, 2)
+WHERE c.tier = 'VIP'
+  AND o.order_status = 'PENDING';`
+      },
+      err1093: {
+        title: 'Avoiding ERROR 1093 (Same-Table Subquery Update)',
+        note: 'MySQL forbids referencing the target table directly in a WHERE subquery; wrap it in a derived table JOIN.',
+        sql: `UPDATE products p
+JOIN (SELECT AVG(unit_price) AS avg_price FROM products) stats
+  ON p.unit_price < stats.avg_price
+SET p.unit_price = ROUND(p.unit_price * 1.05, 2);`
+      },
+      seq_shift: {
+        title: 'Shifting a UNIQUE Integer Column Without Collision',
+        note: 'Incrementing step_order by +1 in ascending order hits Duplicate Entry! ORDER BY DESC vacates higher slots first.',
+        sql: `UPDATE step_sequence
+SET step_order = step_order + 1
+ORDER BY step_order DESC;`
+      },
+      tx_save: {
+        title: 'Transactional Safety Net for Production Updates',
+        note: 'Always preview WHERE with SELECT first, then wrap ad-hoc updates in START TRANSACTION + ROW_COUNT() check.',
+        sql: `START TRANSACTION;
+  UPDATE customers
+  SET loyalty_points = loyalty_points + 100
+  WHERE tier = 'GOLD';
+
+  SELECT ROW_COUNT() AS affected_rows;
+  -- Verify with SELECT before committing!
+COMMIT; -- Or ROLLBACK; if affected_rows looks wrong!`
+      }
+    };
+
+    function renderPattern() {
+      const p = PATTERNS[document.getElementById('patternSelect').value];
+      const box = document.getElementById('patternNote');
+      box.replaceChildren();
+      const h = document.createElement('h3');
+      h.textContent = p.title;
+      const para = document.createElement('p');
+      para.style.color = 'var(--text-muted)';
+      para.style.fontSize = '0.9rem';
+      para.textContent = p.note;
+      box.append(h, para);
+      document.getElementById('patternSql').textContent = p.sql;
+    }
+
+    resetLab();
+    runEvalCompare();
+    renderPattern();
+  </script>
+</body>
+</html>
